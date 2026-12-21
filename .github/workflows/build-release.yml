@@ -1,9 +1,8 @@
-name: Build and Release
+name: Build NEXUS Remote
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -40,10 +39,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            web
-          sparse-checkout-cone-mode: true
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -60,35 +55,3 @@ jobs:
           name: NEXUS-Remote-Web-Viewer
           path: web/out/
           if-no-files-found: error
-
-  release:
-    name: Publish GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows-host, web-viewer]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download Windows build
-        uses: actions/download-artifact@v4
-        with:
-          name: NEXUS-Remote-Windows-x64
-          path: release/windows
-      - name: Download Viewer
-        uses: actions/download-artifact@v4
-        with:
-          name: NEXUS-Remote-Web-Viewer
-          path: release/web
-      - name: Package downloads
-        run: |
-          cd release/windows
-          zip -r ../NEXUS-Remote-Windows-x64.zip .
-          cd ../web
-          zip -r ../NEXUS-Remote-Web-Viewer.zip .
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          files: |
-            release/NEXUS-Remote-Windows-x64.zip
-            release/NEXUS-Remote-Web-Viewer.zip
