@@ -4,56 +4,64 @@ import { useState } from "react";
 
 export default function Home() {
   const [deviceId, setDeviceId] = useState("");
-  const [requested, setRequested] = useState(false);
-
-  function requestAccess(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!deviceId.trim()) return;
-    setRequested(true);
-  }
+  const [invite, setInvite] = useState("");
+  const [tab, setTab] = useState<"connect" | "session">("connect");
 
   return (
-    <main className="shell">
-      <nav className="topbar">
-        <a className="brand" href="#"><span className="brandMark">N</span>NEXUS<span>REMOTE</span></a>
-        <span className="status"><i /> Prototipo de interfaz</span>
-      </nav>
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#"><span className="brand-mark">N</span><span>NEXUS</span><small>REMOTE</small></a>
+        <div className="top-status"><i /> SERVICIO NO DISPONIBLE</div>
+      </header>
 
-      <section className="hero">
-        <div className="eyebrow">CONEXIÓN REMOTA · CONSENTIMIENTO PRIMERO</div>
-        <h1>Tu dispositivo.<br /><em>Tu permiso.</em> Tu control.</h1>
-        <p className="lead">Solicita acceso a un equipo remoto. La persona que lo administra debe aceptar la conexión y elegir los permisos.</p>
+      <section className="intro">
+        <div className="eyebrow">REMOTE ACCESS · CONSENT FIRST</div>
+        <h1>Conecta tus<br /><span>dispositivos.</span></h1>
+        <p>Acceso remoto con aprobación visible y permisos controlados por la persona que comparte su equipo.</p>
+      </section>
 
-        <div className="workspace">
-          <div className="panel connect">
-            <div className="panelHead"><div><small>INICIAR SESIÓN</small><h2>Conectar a un dispositivo</h2></div><span className="step">01</span></div>
-            <form onSubmit={requestAccess}>
-              <label htmlFor="device">ID del dispositivo</label>
-              <input id="device" value={deviceId} onChange={e => {setDeviceId(e.target.value); setRequested(false);}} placeholder="Ej. NX-4F8A-29C1" autoComplete="off" />
-              <button type="submit">Solicitar acceso <span>↗</span></button>
-            </form>
-            {requested && <div className="notice">Interfaz de demostración: todavía no se envió ninguna solicitud real. El servicio de señalización aún no está conectado.</div>}
-            <div className="secure"><span>⌑</span> La conexión real requerirá aprobación en el Host.</div>
+      <section className="main-grid">
+        <aside className="panel connect-panel">
+          <div className="panel-heading"><div><small>CONEXIÓN</small><h2>Unirse a un equipo</h2></div><span className="number">01</span></div>
+          <div className="tabs">
+            <button className={tab === "connect" ? "tab active" : "tab"} onClick={() => setTab("connect")}>Conectar</button>
+            <button className={tab === "session" ? "tab active" : "tab"} onClick={() => setTab("session")}>Mi sesión</button>
           </div>
-
-          <div className="panel preview">
-            <div className="panelHead"><div><small>VISOR REMOTO</small><h2>Vista de sesión</h2></div><span className="live">● SIN SESIÓN</span></div>
-            <div className="screen">
-              <div className="screenIcon">▣</div>
-              <strong>Esperando una conexión</strong>
-              <span>La pantalla remota aparecerá aquí cuando exista una sesión autorizada.</span>
+          {tab === "connect" ? (
+            <div className="form-area">
+              <label htmlFor="device-id">ID del dispositivo</label>
+              <input id="device-id" value={deviceId} onChange={e => setDeviceId(e.target.value)} placeholder="Introduce el ID que te compartieron" autoComplete="off" />
+              <label htmlFor="invite-code">Contraseña de invitación</label>
+              <input id="invite-code" type="password" value={invite} onChange={e => setInvite(e.target.value)} placeholder="Contraseña temporal" autoComplete="off" />
+              <button className="primary" disabled>Conectar <span>↗</span></button>
+              <div className="inline-warning"><b>Conexiones aún no habilitadas</b><br />El servicio de señalización y la validación de invitaciones todavía no están implementados. No se enviará ninguna solicitud.</div>
             </div>
-            <div className="metrics"><div><small>LATENCIA</small><b>— ms</b></div><div><small>CALIDAD</small><b>—</b></div><div><small>FPS</small><b>—</b></div></div>
+          ) : (
+            <div className="empty-state"><div className="empty-icon">⌁</div><b>No hay una sesión activa</b><p>Cuando la conexión real esté disponible, aquí podrás consultar su estado y permisos.</p></div>
+          )}
+          <div className="privacy-note"><span>◈</span> El Host siempre debe aprobar cada solicitud.</div>
+        </aside>
+
+        <section className="panel viewer-panel">
+          <div className="panel-heading"><div><small>ESCRITORIO REMOTO</small><h2>Pantalla compartida</h2></div><span className="session-pill">● DESCONECTADO</span></div>
+          <div className="remote-screen">
+            <div className="screen-symbol">▣</div>
+            <b>Esperando una conexión autorizada</b>
+            <p>La pantalla del otro dispositivo aparecerá aquí después de establecer una sesión WebRTC real.</p>
           </div>
-        </div>
+          <div className="session-tools">
+            <div><small>LATENCIA</small><b>—</b></div><div><small>FPS</small><b>—</b></div><div><small>CALIDAD</small><b>—</b></div>
+          </div>
+          <div className="permission-row"><span>Ratón</span><b>Pendiente</b><span>Teclado</span><b>Pendiente</b></div>
+        </section>
       </section>
 
-      <section className="features">
-        <div><b>01 / Aprobación del Host</b><p>Nadie entra sin que el anfitrión acepte.</p></div>
-        <div><b>02 / Permisos separados</b><p>Visualización y control no son lo mismo.</p></div>
-        <div><b>03 / Desconexión inmediata</b><p>El anfitrión puede cerrar la sesión.</p></div>
+      <section className="trust-grid">
+        <article><span>01</span><b>Aprobación obligatoria</b><p>El anfitrión acepta o rechaza cada solicitud.</p></article>
+        <article><span>02</span><b>Permisos independientes</b><p>Ver pantalla, ratón y teclado se autorizan por separado.</p></article>
+        <article><span>03</span><b>Control visible</b><p>El anfitrión puede revocar permisos y desconectar.</p></article>
       </section>
-      <footer><span>NEXUS REMOTE · EARLY PROTOTYPE</span><span>La conexión WebRTC y la señalización aún no están implementadas.</span></footer>
+      <footer><span>NEXUS REMOTE · PREVIEW</span><span>Interfaz preparada · Motor de conexión en desarrollo</span></footer>
     </main>
   );
 }
