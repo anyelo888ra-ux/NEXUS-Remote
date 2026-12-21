@@ -5,13 +5,16 @@ El roadmap es orientativo. Una fase no se considera terminada hasta tener códig
 ## Fase 0 — Fundamentos
 - [x] Crear repositorio y documentación inicial.
 - [x] Definir consentimiento y permisos como requisitos.
-- [ ] Elegir stack Windows y web.
+- [x] Elegir stack inicial: WinForms/.NET 10 y Next.js/TypeScript.
+- [x] Añadir licencia MIT y avisos de dependencias.
+- [x] Añadir workflow inicial de compilación y publicación por etiquetas.
 - [ ] Modelo de amenazas y revisión de privacidad.
-- [ ] CI básico y análisis de dependencias.
+- [ ] Añadir pruebas automatizadas y análisis de dependencias.
 
 ## Fase 1 — Prototipo local
-- [ ] Host Windows visible, iniciado y detenido por el usuario.
-- [ ] Compartir pantalla localmente con indicador persistente.
+- [x] Crear shell visible de Windows Host.
+- [x] Crear interfaz inicial de Web Viewer.
+- [ ] Captura de pantalla local con indicador persistente.
 - [ ] Viewer de solo visualización en red local.
 - [ ] Aprobación manual de cada solicitud.
 - [ ] Desconexión y revocación probadas.
@@ -42,9 +45,11 @@ El roadmap es orientativo. Una fase no se considera terminada hasta tener códig
 - [ ] Pantalla completa y resolución adaptable.
 - [ ] Audio remoto opcional.
 - [ ] Portapapeles y transferencia de archivos con consentimiento.
-- [ ] Diseño responsive para tablets y móviles.
+- [x] Diseño responsive inicial para escritorio y móvil.
 
 ## Fase 6 — Calidad y distribución
+- [x] CI inicial para compilar Host y Viewer.
+- [x] Releases automáticas por etiqueta v*.
 - [ ] Pruebas de seguridad y permisos.
 - [ ] Pruebas en distintas redes y escenarios NAT.
 - [ ] Instalador firmado cuando sea viable.
