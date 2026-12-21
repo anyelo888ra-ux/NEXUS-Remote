@@ -1,6 +1,15 @@
 # Arquitectura inicial
 
-## Componentes
+## Stack del prototipo
+
+- **Windows Host:** C# WinForms sobre .NET 10 (host/). La publicación CI produce un ejecutable autocontenido para Windows x64.
+- **Web Viewer:** Next.js + React + TypeScript (web/), con exportación estática para poder alojarla en un sitio estático.
+- **CI/CD:** GitHub Actions compila ambos componentes; las etiquetas v* publican ZIPs en GitHub Releases.
+- **Licencia del código propio:** MIT. Las dependencias mantienen sus licencias originales; consultar THIRD_PARTY_NOTICES.md.
+
+Este stack es una base de desarrollo, no la arquitectura completa de conexión remota. El Host y Viewer actuales son prototipos de interfaz.
+
+## Componentes previstos
 
     Windows Host
       ├─ UI de consentimiento y permisos
@@ -33,7 +42,7 @@
 3. WebRTC intenta conectividad directa usando ICE/STUN.
 4. TURN puede actuar como ruta de retransmisión si está configurado y disponible.
 
-La aplicación debe comprobar salud y latencia, cambiar de ruta de forma segura y volver a autenticar la sesión tras una reconexión. Nunca debe asumir que una URL alternativa conserva permisos o identidad.
+La aplicación debe comprobar salud y latencia, cambiar de ruta de forma segura y volver a autenticar la sesión. Nunca debe asumir que una URL alternativa conserva permisos o identidad.
 
 ## Identidad y autorización
 
@@ -62,6 +71,6 @@ La aplicación debe comprobar salud y latencia, cambiar de ruta de forma segura 
 - No ejecutar PowerShell oculto ni mecanismos de persistencia encubiertos.
 - No instalar servicios ni solicitar administrador sin explicar el motivo y pedir consentimiento.
 
-## Decisiones pendientes
+## Pendientes técnicos
 
-Elegir stack Windows, framework web, servicio de señalización, proveedor TURN, almacenamiento de secretos, estrategia de actualizaciones y política de telemetría. Evaluar licencias y costes.
+Elegir servicio de señalización, proveedor TURN, almacenamiento seguro de secretos, estrategia de actualizaciones y política de telemetría. Evaluar licencias y costes antes de incorporar bibliotecas.
