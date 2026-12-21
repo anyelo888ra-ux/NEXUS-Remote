@@ -11,6 +11,7 @@ NEXUS Remote es un proyecto en desarrollo para compartir y administrar de forma 
 - **Windows Host:** proyecto WinForms para .NET 10, con publicación prevista como ejecutable autocontenido NEXUS-Remote.exe para Windows x64.
 - **Web Viewer:** interfaz Next.js con exportación estática para alojamiento web.
 - **GitHub Actions:** compila Host y Viewer en pushes, pull requests y ejecuciones manuales.
+- **GitHub Pages:** workflow separado que construye el Viewer y despliega automáticamente solo cuando el repositorio es público y Pages está habilitado.
 - **Releases:** al publicar una etiqueta v*, el workflow crea una GitHub Release con ZIP del Host y ZIP de la web, solo si ambas compilaciones pasan.
 - **Licencia:** MIT para el código propio; consulta THIRD_PARTY_NOTICES.md para las dependencias externas.
 
@@ -36,9 +37,9 @@ NEXUS Remote es un proyecto en desarrollo para compartir y administrar de forma 
 7. **Defensa contra abuso:** límites de solicitudes, protección anti-bot, registros de seguridad y bloqueo temporal.
 8. **Transporte seguro:** cifrado en tránsito y autenticación de los componentes de sesión.
 
-## Compilar
+## Compilar y publicar
 
-Consulta docs/BUILDING.md para compilar localmente y conocer el flujo de Releases.
+Consulta [docs/BUILDING.md](docs/BUILDING.md) para compilar localmente, preparar GitHub Pages y conocer el flujo de Releases.
 
 ## Arquitectura y roadmap
 
