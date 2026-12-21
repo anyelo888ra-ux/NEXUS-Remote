@@ -43,12 +43,11 @@ jobs:
         with:
           sparse-checkout: |
             web
+          sparse-checkout-cone-mode: true
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/package.json
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Type check
