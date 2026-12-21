@@ -1,76 +1,81 @@
 # Arquitectura inicial
 
-## Stack del prototipo
+## Estado actual
 
-- **Windows Host:** C# WinForms sobre .NET 10 (host/). La publicación CI produce un ejecutable autocontenido para Windows x64.
-- **Web Viewer:** Next.js + React + TypeScript (web/), con exportación estática para poder alojarla en un sitio estático.
+- **Windows Host:** C# WinForms sobre .NET 10 (host/). Es solo una interfaz local; todavía no genera una identidad de conexión ni acepta sesiones.
+- **Web Viewer:** Next.js + React + TypeScript (web/). Es una interfaz estática; todavía no puede conectarse a un Host.
 - **CI/CD:** GitHub Actions compila ambos componentes; las etiquetas v* publican ZIPs en GitHub Releases.
-- **Licencia del código propio:** MIT. Las dependencias mantienen sus licencias originales; consultar THIRD_PARTY_NOTICES.md.
 
-Este stack es una base de desarrollo, no la arquitectura completa de conexión remota. El Host y Viewer actuales son prototipos de interfaz.
+No mostrar IDs, contraseñas, latencia, FPS ni estados de conexión inventados. La interfaz debe indicar claramente cuándo una función todavía no está disponible.
 
-## Componentes previstos
+## Experiencia objetivo
 
-    Windows Host
-      ├─ UI de consentimiento y permisos
-      ├─ Captura de pantalla autorizada
-      ├─ Agente de sesión visible
-      └─ WebRTC peer
-             │
-             ├── P2P directo (preferido cuando funciona)
-             └── TURN (relay opcional; puede tener coste)
+### Windows Host — Mi equipo
+- Crear una identidad de dispositivo al iniciar el servicio de Host real.
+- Mostrar un ID público estable y una contraseña/invitación temporal aleatoria, revocable y con caducidad.
+- Ocultar el secreto por defecto; permitir revelar/copiar/regenerar con confirmación.
+- Mostrar estado real: detenido, iniciando, esperando aprobación, conectado o error.
+- Mostrar cada solicitud entrante con identidad de sesión, permisos solicitados y botones explícitos para aceptar o rechazar.
+- Mantener un indicador visible durante toda la sesión y un botón local para desconectar inmediatamente.
+- No generar ni mostrar credenciales hasta que el Host de red esté realmente escuchando y pueda validarlas.
 
-    Web Viewer ── HTTPS ── Web oficial / frontend
-                              │
-                              └── Servicio de señalización
-                                   ├─ autenticación
-                                   ├─ solicitudes pendientes
-                                   ├─ aprobación del Host
-                                   └─ intercambio SDP/ICE
+### Viewer — Conectar a otro equipo
+- Campos para ID del dispositivo y contraseña/invitación.
+- Validación real contra el servicio de señalización; nunca fingir que se envió una solicitud.
+- Mostrar estados reales: validando, esperando aprobación, conectado, rechazado, expirado o error.
+- No guardar secretos en URL, localStorage, telemetría ni registros.
+- El Viewer no puede concederse permisos a sí mismo: el Host es la autoridad.
 
-## Responsabilidades
+## Arquitectura de red prevista
 
-- Frontend web: interfaz y controles visuales. No es autoridad de permisos.
-- Servicio de señalización: autentica participantes y coordina WebRTC. No debe transportar vídeo cuando P2P funciona.
-- Host: autoridad final de cada sesión. Verifica credenciales, muestra solicitudes, aplica permisos y puede desconectar.
-- Canal multimedia: WebRTC cifrado. TURN retransmite tráfico cifrado cuando sea necesario.
+    Windows Host ── autenticación ── Servicio de señalización
+          │                                  │
+          └──────── WebRTC / ICE ────────────┘
+                         │
+                  Viewer en navegador
+                         │
+              TURN opcional como relay
 
-## Rutas alternativas
+- La señalización autentica participantes y coordina el intercambio SDP/ICE; no concede permisos.
+- WebRTC transporta medios/datos cifrados. P2P se intenta cuando la red lo permite; TURN puede ser necesario y tener coste.
+- Cloudflare Tunnel puede ser una ruta de entrada opcional, sujeto a disponibilidad y límites del proveedor.
+- La web pública por sí sola no puede alcanzar un Host que esté desconectado o sin ruta de red.
 
-1. Cloudflare Tunnel puede publicar un endpoint autorizado, sujeto a disponibilidad y condiciones del proveedor.
-2. La web oficial puede ser una segunda puerta de entrada a la señalización. No sustituye automáticamente un túnel si el Host no tiene una ruta entrante.
-3. WebRTC intenta conectividad directa usando ICE/STUN.
-4. TURN puede actuar como ruta de retransmisión si está configurado y disponible.
+## Permisos y control remoto
 
-La aplicación debe comprobar salud y latencia, cambiar de ruta de forma segura y volver a autenticar la sesión. Nunca debe asumir que una URL alternativa conserva permisos o identidad.
+Permisos independientes por sesión:
+- `view_screen`: ver pantalla.
+- `control_pointer`: enviar movimiento y botones del ratón.
+- `control_keyboard`: enviar eventos de teclado.
+- `clipboard`: portapapeles, si se implementa.
+- `file_transfer`: transferencia de archivos, desactivada por defecto.
 
-## Identidad y autorización
+El Host valida cada evento y permiso antes de aplicarlo. El control debe detenerse al revocar permisos, perder autenticación o finalizar la sesión.
 
-- ID de dispositivo: identificador público, no secreto.
-- Secreto de invitación: aleatorio, de alta entropía, revocable y almacenado de forma segura.
-- Token de sesión: efímero, limitado a una sesión y a un conjunto de permisos.
-- Los permisos se validan en el Host; parámetros URL como permissions=control no conceden privilegios.
-- El Host acepta cada solicitud y puede cambiar o revocar permisos durante la sesión.
+### Cursor y teclado visibles
+- El movimiento del cursor remoto debe producirse mediante eventos reales de puntero autorizados; el cursor normal aparecerá en la captura de pantalla del Host.
+- El Viewer puede mostrar un indicador discreto de actividad de teclado (por ejemplo, “teclado remoto activo” o una tecla recibida) solo durante una sesión autorizada.
+- No crear un keylogger, no guardar secuencias de teclas, no capturar contraseñas y no enviar eventos fuera de la sesión activa.
+- El Host debe poder revocar teclado y ratón por separado y mantener siempre un control local de emergencia.
 
-## Permisos independientes
+## Seguridad y privacidad
 
-- view_screen: ver pantalla.
-- control_pointer: controlar ratón.
-- control_keyboard: controlar teclado.
-- clipboard: portapapeles, si se implementa.
-- file_transfer: transferencia de archivos, desactivada por defecto.
-- elevated_actions: funciones específicas que requieren aprobación UAC.
+- Consentimiento explícito del Host para cada sesión.
+- TLS para APIs y señalización; WebRTC cifrado.
+- ID público separado de los secretos. Invitaciones de alta entropía, expirables, revocables y limitadas por intentos.
+- Tokens de sesión efímeros y limitados a permisos.
+- Secretos fuera del repositorio, URLs, frontend y logs.
+- Límites de solicitudes, expiración y protección anti-abuso.
+- Sin acceso oculto, persistencia encubierta ni ejecución remota arbitraria.
+- No solicitar privilegios de administrador salvo para una función explicada que realmente los necesite; usar el flujo UAC de Windows.
 
-## Privacidad y seguridad
+## Etapas de implementación
 
-- TLS para APIs y señalización.
-- Secretos fuera del repositorio y del frontend.
-- Rate limiting, expiración de invitaciones y protección anti-abuso.
-- Indicador persistente de sesión activa en Host.
-- Botón local de emergencia y cierre de conexiones.
-- No ejecutar PowerShell oculto ni mecanismos de persistencia encubiertos.
-- No instalar servicios ni solicitar administrador sin explicar el motivo y pedir consentimiento.
+1. Host real con identidad, secreto temporal, almacenamiento protegido y estado de escucha.
+2. Servicio de señalización autenticado y flujo de invitación/aceptación.
+3. WebRTC de solo visualización, primero en una red de prueba.
+4. Permisos de ratón y teclado separados, con revocación y pruebas.
+5. TURN opcional, reconexión segura, métricas reales y rutas alternativas.
+6. Instalador, actualizaciones verificadas, pruebas de seguridad y distribución.
 
-## Pendientes técnicos
-
-Elegir servicio de señalización, proveedor TURN, almacenamiento seguro de secretos, estrategia de actualizaciones y política de telemetría. Evaluar licencias y costes antes de incorporar bibliotecas.
+No declarar una etapa terminada por tener solo su interfaz: debe tener implementación, pruebas y documentación.
