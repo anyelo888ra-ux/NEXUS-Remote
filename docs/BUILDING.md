@@ -25,6 +25,18 @@ npm run build
 
 La web estática se exporta en `web/out/`.
 
+## GitHub Pages
+
+El workflow `.github/workflows/pages.yml` compila el Viewer y prepara un artefacto de Pages en cada push a `main` o ejecución manual.
+
+- En GitHub Free, Pages requiere que el repositorio sea público. Dar permisos de Actions no elimina esa restricción.
+- Si el repositorio es público, entra en **Settings → Pages** y selecciona **GitHub Actions** como método de publicación.
+- El workflow omite el despliegue mientras el repositorio sea privado, pero puede generar el artefacto de compilación.
+- La URL esperada para este repositorio será `https://anyelo888ra-ux.github.io/NEXUS-Remote/`.
+- La compilación de Pages usa el prefijo `/NEXUS-Remote`; Vercel y el desarrollo local mantienen la ruta raíz.
+
+No cambies el repositorio a público sin revisar antes que no haya secretos, tokens, datos privados ni archivos personales en el historial.
+
 ## Releases automáticas
 
 Al publicar una etiqueta con formato `v*` (por ejemplo `v0.1.0`), GitHub Actions compila Host y Viewer. Si ambos trabajos terminan correctamente, crea una GitHub Release con dos ZIP descargables.
